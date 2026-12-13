@@ -16,7 +16,7 @@
       firebase.initializeApp(CFG);
       var auth = firebase.auth();
       var fs = firebase.firestore();
-      try { fs.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+      try { fs.settings({ experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true, merge: true }); } catch (e) {}
       // Keep unsent notes on the device, so a note is not lost if the page is closed right after signing; it is sent on the next visit.
       try { fs.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
       var done = false;
@@ -48,19 +48,25 @@
     if (!Array.isArray(local) || !local.length) return;
     var ref = ctx.fs.doc("notes/" + ctx.uid);
     ref.get().then(function (d) {
-      if (d.exists && Array.isArray(d.data().items) && d.data().items.length) return;
-      return ref.set({ v: 1, items: local.slice(0, 6), at: Date.now() }).then(function () {
+      var saved = d.exists && Array.isArray(d.data().items) ? d.data().items : [];
+      if (saved.length >= local.length) { try { localStorage.removeItem("popupcard.mine.v1"); } catch (e) {} return; }
+      return ref.set(clean({ v: 1, items: local.slice(0, 6), at: Date.now() })).then(function () {
         try { localStorage.removeItem("popupcard.mine.v1"); } catch (e) {}
         setTimeout(function () { location.reload(); }, 300);
       });
     }).catch(function () {});
   });
 
+  // Phone drawings can carry empty values that Firestore refuses; drop them before saving.
+  function clean(v) {
+    try { return JSON.parse(JSON.stringify(v, function (k, x) { return (typeof x === "number" && !isFinite(x)) ? 0 : x; })); } catch (e) { return v; }
+  }
+
   function docRef(fs, path) {
     var r = fs.doc(path);
     return {
       get: function () { return r.get().catch(function (e) { throw wrapErr(e); }); },
-      set: function (v) { return r.set(v).catch(function (e) { throw wrapErr(e); }); },
+      set: function (v) { return r.set(clean(v)).catch(function (e) { throw wrapErr(e); }); },
       delete: function () { return r.delete().catch(function (e) { throw wrapErr(e); }); }
     };
   }
