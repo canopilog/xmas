@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 window.__CP=function(K){window.__CPK=K;try{build(K)}catch(e){console.warn("produce",e)}};
-const PH="https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/";
+const PHR="https://dl.polyhaven.org/file/ph-assets/Models/";const PH=PHR+"gltf/1k/";
 const SC=16; // scene units per metre
 
 function build(K){
@@ -41,7 +41,7 @@ async function gltf(id,opts={}){
  function acc(i){const a=G.accessors[i],bv=G.bufferViews[a.bufferView],T=CT[a.componentType],n=NC[a.type];const off=(bv.byteOffset||0)+(a.byteOffset||0);const stride=bv.byteStride||0;const es=T.BYTES_PER_ELEMENT;
   if(stride&&stride!==n*es){const out=new T(a.count*n),dv=new DataView(bins[bv.buffer]);for(let k=0;k<a.count;k++)for(let c=0;c<n;c++){const o=off+k*stride+c*es;out[k*n+c]=T===Float32Array?dv.getFloat32(o,true):es===4?dv.getUint32(o,true):es===2?dv.getUint16(o,true):dv.getUint8(o)}return new Attr(out,n)}
   return new Attr(new T(bins[bv.buffer].slice(off,off+a.count*n*es)),n)}
- async function tx(ti,srgb){if(ti==null)return null;const im=await loadImg(base+G.images[G.textures[ti.index].source].uri);const t=new Canvas(im);t.flipY=false;if(srgb)t.colorSpace=SRGB;t.anisotropy=8;t.needsUpdate=true;return t}
+ async function tx(ti,srgb){if(ti==null)return null;const im=await loadImg(PHR+"jpg/1k/"+id+"/"+G.images[G.textures[ti.index].source].uri.split("/").pop());const t=new Canvas(im);t.flipY=false;if(srgb)t.colorSpace=SRGB;t.anisotropy=8;t.needsUpdate=true;return t}
  const mats=await Promise.all(G.materials.map(async m=>{const pb=m.pbrMetallicRoughness||{};
   const [map,mr,nor,ao]=await Promise.all([tx(pb.baseColorTexture,1),tx(pb.metallicRoughnessTexture,0),tx(m.normalTexture,0),tx(m.occlusionTexture,0)]);
   const p={map,roughnessMap:mr,normalMap:nor,roughness:pb.roughnessFactor??1,metalness:0};if(ao)p.aoMap=ao;if(opts.mat)Object.assign(p,opts.mat);
@@ -148,7 +148,7 @@ function wmSlice(){const G=new Group();const geo=new Cyl(1.6,1.6,.45,SEG,1,false
  const m=mesh(geo,[M.wm,M.wmCut,M.wmCut]);m.rotation.z=Math.PI/2;m.rotation.y=Math.PI/2;G.add(m);return[G,0]}
 
 /* ---------- placement and animation ---------- */
-const root=new Group();scene.add(root);const items=[];const clockStart=performance.now()/1000+1.2;
+const root=new Group();root.name="produce";scene.add(root);const items=[];const clockStart=performance.now()/1000+1.2;
 function put(o,x,y,z,ry,delay=0,still=false){o.position.set(x,y,z);o.rotation.y+=ry;const now=performance.now()/1000;
  items.push({o,y0:y,t0:Math.max(now,clockStart)+delay+items.length*.05,ph:rnd()*TAU,amp:R(.01,.025),rx:o.rotation.x,rz:o.rotation.z,rock:!still});root.add(o);o.visible=!!reduced;return o}
 function add(f,x,z,ry,delay){const[o,h]=f;return put(o,x,h,z,ry,delay)}
