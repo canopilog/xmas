@@ -13,16 +13,45 @@
   var ready = new Promise(function (resolve) {
     try {
       if (!CFG || !window.firebase) return resolve(null);
-      var app = firebase.initializeApp(CFG);
+      firebase.initializeApp(CFG);
       var auth = firebase.auth();
       var fs = firebase.firestore();
+      try { fs.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
       var done = false;
-      auth.onAuthStateChanged(function (u) {
-        if (u && !done) { done = true; resolve({ auth: auth, fs: fs, uid: u.uid }); }
-      });
-      auth.signInAnonymously().catch(function () { if (!done) { done = true; resolve({ auth: auth, fs: fs, uid: null }); } });
-      setTimeout(function () { if (!done) { done = true; resolve({ auth: auth, fs: fs, uid: null }); } }, 12000);
+      function finish(uid) { if (done) return; done = true; resolve({ auth: auth, fs: fs, uid: uid || null }); }
+      // Some phones and in-app browsers (WhatsApp, Outlook, private mode) can't keep a sign-in; fall back to this tab only.
+      var persist = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+        .catch(function () { return auth.setPersistence(firebase.auth.Auth.Persistence.SESSION); })
+        .catch(function () { return auth.setPersistence(firebase.auth.Auth.Persistence.NONE); })
+        .catch(function () {});
+      auth.onAuthStateChanged(function (u) { if (u) finish(u.uid); });
+      function attempt(n) {
+        persist.then(function () { return auth.signInAnonymously(); })
+          .then(function (cred) { if (cred && cred.user) finish(cred.user.uid); })
+          .catch(function () { if (n < 3) setTimeout(function () { attempt(n + 1); }, 1500 * n); else finish(null); });
+      }
+      attempt(1);
+      setTimeout(function () { finish(auth.currentUser ? auth.currentUser.uid : null); }, 45000);
     } catch (e) { resolve(null); }
+  });
+
+  // If an earlier visit saved a note only on this device, upload it now that we are connected.
+  ready.then(function (ctx) {
+    if (!ctx || !ctx.uid) return;
+    var local = null;
+    try { local = JSON.parse(localStorage.getItem("popupcard.mine.v1") || "null"); } catch (e) {}
+    var name = "";
+    try { name = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+    if (name) ctx.fs.doc("people/" + ctx.uid).set({ name: name, at: Date.now() }).catch(function () {});
+    if (!Array.isArray(local) || !local.length) return;
+    var ref = ctx.fs.doc("notes/" + ctx.uid);
+    ref.get().then(function (d) {
+      if (d.exists && Array.isArray(d.data().items) && d.data().items.length) return;
+      return ref.set({ v: 1, items: local.slice(0, 6), at: Date.now() }).then(function () {
+        try { localStorage.removeItem("popupcard.mine.v1"); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 300);
+      });
+    }).catch(function () {});
   });
 
   function docRef(fs, path) {
