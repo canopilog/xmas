@@ -17,6 +17,8 @@
       var auth = firebase.auth();
       var fs = firebase.firestore();
       try { fs.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+      // Keep unsent notes on the device, so a note is not lost if the page is closed right after signing; it is sent on the next visit.
+      try { fs.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
       var done = false;
       function finish(uid) { if (done) return; done = true; resolve({ auth: auth, fs: fs, uid: uid || null }); }
       // Some phones and in-app browsers (WhatsApp, Outlook, private mode) can't keep a sign-in; fall back to this tab only.
