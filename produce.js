@@ -78,10 +78,10 @@ function voronoi(w,h,n,thick){const c=document.createElement("canvas");c.width=w
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let d1=1e9,d2=1e9;const cx=(x/cell)|0,cy=(y/cell)|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const kx=((cx+a)%gx+gx)%gx,L=grid[kx+","+(cy+b)];if(!L)continue;for(const p of L){let dx=Math.abs(x-p[0]);dx=Math.min(dx,w-dx);const dy=y-p[1],d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}}
   const e=Math.sqrt(d2)-Math.sqrt(d1);const v=Math.max(0,1-e/thick);const i=(y*w+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=Math.min(255,v*255*(.7+.3*Math.random()));img.data[i+3]=255}
  g.putImageData(img,0,0);return c}
-const net=voronoi(phone?384:640,phone?192:320,phone?700:1500,1.6);
+const net=voronoi(phone?512:1024,phone?256:512,phone?1400:3200,1.15);
 T.melon=tex(cv(net.width,net.height,(g,w,h)=>{vgrad(g,w,h,[[0,"#8f9a48"],[.5,"#b2ae58"],[1,"#c2b25c"]]);mottle(g,w,h,70,["rgba(90,120,40,.35)","rgba(220,190,90,.35)"],w*.03,w*.1);
  for(let k=0;k<12;k++){g.strokeStyle="rgba(70,95,35,.35)";g.lineWidth=w*.012;g.beginPath();const x=(k+.5)/12*w;g.moveTo(x,0);g.lineTo(x+R(-4,4),h);g.stroke()}
- g.globalCompositeOperation="lighter";g.globalAlpha=.7;g.drawImage(net,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1}));
+ g.globalCompositeOperation="lighter";g.globalAlpha=.5;g.drawImage(net,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1}));
 T.melonB=tex(net,false);
 T.melonCut=tex(cv(TR/2,TR/2,(g,w,h)=>{const c=w/2,rg=g.createRadialGradient(c,c,0,c,c,c);
  [[0,"#d9802e"],[.33,"#e48a33"],[.38,"#f59a45"],[.74,"#f8a24c"],[.86,"#f2c070"],[.92,"#c9d08a"],[.96,"#8aa055"],[1,"#5e6e35"]].forEach(([p,col])=>rg.addColorStop(p,col));g.fillStyle=rg;g.fillRect(0,0,w,h);
@@ -109,7 +109,7 @@ const M={
  leaf:mat(0,{color:0x40782c,roughness:.65,side:2}),
  stem:mat(0,{color:0x5e4426,roughness:.9}),
  stemG:mat(0,{color:0x6f8a3c,roughness:.8}),
- melon:mat(0,{map:T.melon,bumpMap:T.melonB,bumpScale:4,roughness:.85}),
+ melon:mat(0,{map:T.melon,bumpMap:T.melonB,bumpScale:2,roughness:.85}),
  melonCut:mat(1,{map:T.melonCut,roughness:.35,clearcoat:.8,clearcoatRoughness:.15}),
  wm:mat(1,{map:T.wm,roughness:.3,clearcoat:.6,clearcoatRoughness:.25}),
  wmCut:mat(1,{map:T.wmCut,roughness:.35,clearcoat:.9,clearcoatRoughness:.1}),
@@ -160,14 +160,14 @@ add(melonWhole(),-6.9,-4.4,0,.1);
 add(grapes(false,26),-7.6,-.9,.25,.2);
 add(grapes(true,22),-10.4,.4,-.5,.3);
 // right side loose fruit
-add(peach(),9.9,1.5,.3,.6);add(peach(),9.0,2.7,1.9,.7);
-add(plum(),7.3,1.2,.2,.6);add(plum(),7.9,2.2,1.4,.7);
-add(cherries(),6.5,-.1,.7,.8);
-for(let k=0;k<5;k++)add(strawberry(),6.5+R(-.3,1.7),3.4+R(-.6,.9),0,.9+k*.05);
+add(peach(),10.3,2.3,.3,.6);add(peach(),9.3,3.4,1.9,.7);
+add(plum(),7.2,1.9,.2,.6);add(plum(),8.0,2.8,1.4,.7);
+add(cherries(),6.4,.6,.7,.8);
+for(let k=0;k<5;k++)add(strawberry(),6.4+R(-.2,1.8),4.3+R(-.5,.9),0,.9+k*.05);
 
 // basket of apples and oranges (right), chopping board with cut melons (left)
-const basketAt=[8.6,-1.9],basketRot=.18;
-const boardAt=[-7.9,2.6],boardRot=.22;
+const basketAt=[8.9,-1.3],basketRot=.18;
+const boardAt=[-9.0,3.3],boardRot=.18;
 function basketFill(appleProto){const slots=[[-1.65,-.85],[0,-1.0],[1.65,-.8],[-1.6,.85],[.05,.9],[1.6,.8],[-.75,0],[.85,.05]];const lift=[0,0,0,0,0,0,1.05,1.05];
  slots.forEach((s,i)=>{const isA=appleProto&&(i%2===0||i===7);let o,h;if(isA){o=clone(appleProto);o.scale.setScalar(SC*R(.98,1.08));o.rotation.x=R(-.15,.15);h=0}else{[o,h]=orange()}
   const[dx,dz]=rotXZ(s[0],s[1],basketRot);put(o,basketAt[0]+dx,(appleProto?.28:0)+lift[i]+h,basketAt[1]+dz,R(0,TAU),.15+i*.08)})}
@@ -180,8 +180,8 @@ function boardFill(top){const[dx,dz]=rotXZ(-1.4,.1,boardRot);const[sl]=wmSlice()
  board.scale.setScalar(SC);put(board,boardAt[0],0,boardAt[1],boardRot,0,true);
  let top=.6;board.traverse(x=>{if(x.isMesh){x.geometry.computeBoundingBox();top=x.geometry.boundingBox.max.y*SC}});
  basketFill(apple);boardFill(top);
- for(const[x,z,ry,s]of[[-10.3,4.2,.5,1.9],[-8.7,4.9,-.4,1.7],[-11.0,2.6,1.6,1.8]]){const o=clone(sweet);o.scale.setScalar(SC*s);o.rotation.set(0,0,Math.PI/2);const w=new Group();w.add(o);put(w,x,.03*SC*s,z,ry,.5)}
- for(const[x,z,ry]of[[10.6,-.1,.4],[7.0,-4.6,1.1]]){const o=clone(apple);o.scale.setScalar(SC);o.rotation.x=R(-.1,.1);put(o,x,0,z,ry,.6)}
+ for(const[x,z,ry,s]of[[-6.6,5.6,.5,1.35],[-5.9,4.4,-.6,1.2]]){const o=clone(sweet);o.scale.setScalar(SC*s);o.rotation.set(0,0,Math.PI/2);const w=new Group();w.add(o);put(w,x,.03*SC*s,z,ry,.5)}
+ for(const[x,z,ry]of[[11.2,.9,.4],[6.9,-4.4,1.1]]){const o=clone(apple);o.scale.setScalar(SC);o.rotation.x=R(-.1,.1);put(o,x,0,z,ry,.6)}
 }catch(e){console.warn("produce scans",e);basketFill(null);boardFill(0)}})();
 
 const anim=mesh(new Sphere(.001,3,2),M.stem);anim.castShadow=false;anim.frustumCulled=false;root.add(anim);
