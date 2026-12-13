@@ -5,12 +5,20 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/card/config)
         || get(/databases/$(database)/documents/card/config).data.get('locked', false) == false;
     }
+    // Admins (card owner): listed in the admins collection, added only in the Firebase console.
+    function admin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
     // Each person's note: anyone can read, only its author can write or delete it, while signing is open.
     match /notes/{uid} {
       allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid && open()
+      allow create, update: if ((request.auth != null && request.auth.uid == uid && open()) || admin())
         && request.resource.data.items is list && request.resource.data.items.size() <= 6;
-      allow delete: if request.auth != null && request.auth.uid == uid && open();
+      allow delete: if (request.auth != null && request.auth.uid == uid && open()) || admin();
     }
     // Signer names, shown when someone taps a note.
     match /people/{uid} {

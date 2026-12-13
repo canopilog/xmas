@@ -153,12 +153,10 @@ body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
       <li>No account needed. Your note is saved on this device, so open the card in the same browser if you want to change it later.</li>
     </ol>
     <div id="how-owner" hidden>
-      <h3>For you, as the owner</h3>
-      <p>Share this card with your organisation and set access to Contributor so colleagues can sign. As an editor you can also delete any note.</p>
-      <p>Occasion:</p>
-      <div id="how-occ" class="chips"></div>
-      <p style="margin-top:12px">See the card as someone else would:</p>
-      <div id="how-as"><button data-as="me">Yourself</button><button data-as="signer">Contributor</button><button data-as="viewer">View only</button><button data-as="outside">Outside your organisation</button><button data-as="signedout">Signed out</button></div>
+      <h3>Admin (only you)</h3>
+      <p>Tap Sign, choose Move, then tap anyone's note. Drag it to move it, drag a corner to make it bigger or smaller, drag the round handle to rotate, or tap the bin to delete it.</p>
+      <div id="how-occ" class="chips" hidden></div>
+      <div id="how-as" hidden></div>
     </div>
   </section>
 </div>
@@ -176,9 +174,9 @@ body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="firebase-shim.js?v=2"></script>
+<script src="firebase-shim.js?v=3"></script>
 <script src="produce.js?v=5"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <button id="music" class="pill" aria-pressed="false" style="position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 56px);right:max(14px,env(safe-area-inset-right,0px));display:none"><b style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b1630;font:600 12px/1 var(--ui)">&#9835;</b><span id="music-l">Music off</span></button>
 <audio id="song" src="jingle_bells_guitar.mp3" preload="auto" loop></audio>
 <script>

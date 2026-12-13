@@ -96,7 +96,7 @@
       id: function () { return Promise.resolve(ctx.uid); },
       me: function () { return Promise.resolve({ id: ctx.uid, name: localStorage.getItem(NAME_KEY) || "" }); },
       isOwner: function () { return Promise.resolve(false); },
-      canEdit: function () { return Promise.resolve(false); },
+      canEdit: function () { if (!ctx.uid) return Promise.resolve(false); return ctx.fs.doc("admins/" + ctx.uid).get().then(function (d) { return !!d.exists; }).catch(function () { return false; }); },
       can: function (what) {
         if (what !== "data.write") return Promise.resolve(false);
         if (!ctx.uid) return Promise.resolve(false);
