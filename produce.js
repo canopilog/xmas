@@ -147,46 +147,57 @@ function watermelon(){const r=1.5,G=new Group();const geo=lumpy(new Sphere(r,SEG
 function wmSlice(){const G=new Group();const geo=new Cyl(1.6,1.6,.45,SEG,1,false,0,Math.PI);
  const m=mesh(geo,[M.wm,M.wmCut,M.wmCut]);m.rotation.z=Math.PI/2;m.rotation.y=Math.PI/2;G.add(m);return[G,0]}
 
-/* ---------- placement and animation ---------- */
+/* ---------- placement and animation ----------
+   Two layouts: A while the card is closed (close in), B once it is open
+   (pulled out to the sides so the signing sheet stays clear). */
 const root=new Group();root.name="produce";scene.add(root);const items=[];const clockStart=performance.now()/1000+1.2;
-function put(o,x,y,z,ry,delay=0,still=false){o.position.set(x,y,z);o.rotation.y+=ry;const now=performance.now()/1000;
- items.push({o,y0:y,t0:Math.max(now,clockStart)+delay+items.length*.05,ph:rnd()*TAU,amp:R(.01,.025),rx:o.rotation.x,rz:o.rotation.z,rock:!still});root.add(o);o.visible=!!reduced;return o}
-function add(f,x,z,ry,delay){const[o,h]=f;return put(o,x,h,z,ry,delay)}
+function put(o,x,y,z,ry,delay=0,still=false,B){o.position.set(x,y,z);o.rotation.y+=ry;const now=performance.now()/1000;
+ const A=[x,z,o.rotation.y];const BB=B?[B[0],B[1],B[2]!=null?B[2]:A[2]]:A;
+ items.push({o,y0:y,A,B:BB,t0:Math.max(now,clockStart)+delay+items.length*.05,ph:rnd()*TAU,amp:R(.01,.025),rx:o.rotation.x,rz:o.rotation.z,rock:!still});root.add(o);o.visible=!!reduced;return o}
+function add(f,x,z,ry,delay,B){const[o,h]=f;return put(o,x,h,z,ry,delay,false,B)}
 function rotXZ(x,z,a){return[x*Math.cos(a)+z*Math.sin(a),-x*Math.sin(a)+z*Math.cos(a)]}
 
 // left side
-add(watermelon(),-9.5,-2.6,.5);
-add(melonWhole(),-6.9,-4.4,0,.1);
-add(grapes(false,26),-7.6,-.9,.25,.2);
-add(grapes(true,22),-10.4,.4,-.5,.3);
+add(watermelon(),-9.5,-2.6,.5,0,[-13.0,.6,1.45+.5]);
+add(melonWhole(),-6.9,-4.4,0,.1,[-12.2,3.9]);
+add(grapes(false,26),-7.6,-.9,.25,.2,[-6.3,-1.9,Math.PI+.15]);
+add(grapes(true,22),-10.4,.4,-.5,.3,[-13.4,-2.4,.3]);
 // right side loose fruit
-add(peach(),10.3,2.3,.3,.6);add(peach(),9.3,3.4,1.9,.7);
-add(plum(),7.2,1.9,.2,.6);add(plum(),8.0,2.8,1.4,.7);
-add(cherries(),6.4,.6,.7,.8);
-for(let k=0;k<5;k++)add(strawberry(),6.4+R(-.2,1.8),4.3+R(-.5,.9),0,.9+k*.05);
+add(peach(),10.3,2.3,.3,.6,[11.7,.4]);add(peach(),9.3,3.4,1.9,.7,[12.5,1.9]);
+add(plum(),7.2,1.9,.2,.6,[11.3,3.0]);add(plum(),8.0,2.8,1.4,.7,[12.4,3.6]);
+add(cherries(),6.4,.6,.7,.8,[6.2,-1.8]);
+for(let k=0;k<5;k++)add(strawberry(),6.4+R(-.2,1.8),4.3+R(-.5,.9),0,.9+k*.05,[11.0+k%3*.8,4.8+(k>2?1:0)+k*.1]);
 
 // basket of apples and oranges (right), chopping board with cut melons (left)
-const basketAt=[8.9,-1.3],basketRot=.18;
-const boardAt=[-9.0,3.3],boardRot=.18;
+const basketAt=[8.9,-1.3],basketB=[8.7,-4.1],basketRot=.18;
+const boardAt=[-9.0,3.3],boardB=[-9.3,-4.2],boardRot=.18;
+const off=(P,Q,dx,dz)=>[P[0]+dx,P[1]+dz,Q[0]+dx,Q[1]+dz];
 function basketFill(appleProto){const slots=[[-1.65,-.85],[0,-1.0],[1.65,-.8],[-1.6,.85],[.05,.9],[1.6,.8],[-.75,0],[.85,.05]];const lift=[0,0,0,0,0,0,1.05,1.05];
  slots.forEach((s,i)=>{const isA=appleProto&&(i%2===0||i===7);let o,h;if(isA){o=clone(appleProto);o.scale.setScalar(SC*R(.98,1.08));o.rotation.x=R(-.15,.15);h=0}else{[o,h]=orange()}
-  const[dx,dz]=rotXZ(s[0],s[1],basketRot);put(o,basketAt[0]+dx,(appleProto?.28:0)+lift[i]+h,basketAt[1]+dz,R(0,TAU),.15+i*.08)})}
-function boardFill(top){const[dx,dz]=rotXZ(-1.4,.1,boardRot);const[sl]=wmSlice();put(sl,boardAt[0]+dx,top,boardAt[1]+dz,boardRot+.08,.25);
- const[d2x,d2z]=rotXZ(1.75,-.05,boardRot);const[mh]=melonHalf();put(mh,boardAt[0]+d2x,top,boardAt[1]+d2z,0,.35)}
+  const[dx,dz]=rotXZ(s[0],s[1],basketRot);const p=off(basketAt,basketB,dx,dz);put(o,p[0],(appleProto?.28:0)+lift[i]+h,p[1],R(0,TAU),.15+i*.08,false,[p[2],p[3]])})}
+function boardFill(top){let[dx,dz]=rotXZ(-1.4,.1,boardRot);let p=off(boardAt,boardB,dx,dz);const[sl]=wmSlice();put(sl,p[0],top,p[1],boardRot+.08,.25,false,[p[2],p[3]]);
+ [dx,dz]=rotXZ(1.75,-.05,boardRot);p=off(boardAt,boardB,dx,dz);const[mh]=melonHalf();put(mh,p[0],top,p[1],0,.35,false,[p[2],p[3]])}
 
 (async()=>{try{
  const [apple,sweet,basket,board]=await Promise.all(["food_apple_01","sweet_potato","wicker_basket_01","wooden_cutting_board"].map(id=>gltf(id,id==="food_apple_01"?{phys:1,mat:{clearcoat:.35,clearcoatRoughness:.3}}:{})));
- basket.scale.setScalar(SC);put(basket,basketAt[0],0,basketAt[1],basketRot,0,true);
- board.scale.setScalar(SC);put(board,boardAt[0],0,boardAt[1],boardRot,0,true);
+ basket.scale.setScalar(SC);put(basket,basketAt[0],0,basketAt[1],basketRot,0,true,basketB);
+ board.scale.setScalar(SC);put(board,boardAt[0],0,boardAt[1],boardRot,0,true,boardB);
  let top=.6;board.traverse(x=>{if(x.isMesh){x.geometry.computeBoundingBox();top=x.geometry.boundingBox.max.y*SC}});
  basketFill(apple);boardFill(top);
- for(const[x,z,ry,s]of[[-6.6,5.6,.5,1.35],[-5.9,4.4,-.6,1.2]]){const o=clone(sweet);o.scale.setScalar(SC*s);o.rotation.set(0,0,Math.PI/2);const w=new Group();w.add(o);put(w,x,.03*SC*s,z,ry,.5)}
- for(const[x,z,ry]of[[11.2,.9,.4],[6.9,-4.4,1.1]]){const o=clone(apple);o.scale.setScalar(SC);o.rotation.x=R(-.1,.1);put(o,x,0,z,ry,.6)}
+ for(const[x,z,ry,s,xb,zb]of[[-6.6,5.6,.5,1.35,-11.4,5.9],[-5.9,4.4,-.6,1.2,-13.0,5.2]]){const o=clone(sweet);o.scale.setScalar(SC*s);o.rotation.set(0,0,Math.PI/2);const w=new Group();w.add(o);put(w,x,.03*SC*s,z,ry,.5,false,[xb,zb])}
+ for(const[x,z,ry,xb,zb]of[[11.2,.9,.4,12.6,-1.4],[6.9,-4.4,1.1,5.9,-6.6]]){const o=clone(apple);o.scale.setScalar(SC);o.rotation.x=R(-.1,.1);put(o,x,0,z,ry,.6,false,[xb,zb])}
 }catch(e){console.warn("produce scans",e);basketFill(null);boardFill(0)}})();
 
+/* is the card open? (the Open button is hidden once it opens) */
+let openK=0,openT=0,lastChk=0,lastT=performance.now()/1000;
+let seenClosed=false;
+function isOpen(){const b=document.getElementById("b-open");if(!b)return false;const hid=b.offsetParent===null;if(!hid)seenClosed=true;return seenClosed&&hid}
 const anim=mesh(new Sphere(.001,3,2),M.stem);anim.castShadow=false;anim.frustumCulled=false;root.add(anim);
-anim.onBeforeRender=()=>{const t=performance.now()/1000;
- for(const it of items){const o=it.o;if(reduced){o.visible=true;o.position.y=it.y0;continue}
+anim.onBeforeRender=()=>{const t=performance.now()/1000;const dt=Math.min(.1,t-lastT);lastT=t;
+ if(t-lastChk>.25){lastChk=t;openT=isOpen()?1:0}
+ openK+=(openT-openK)*(1-Math.exp(-dt*1.6));if(Math.abs(openT-openK)<.001)openK=openT;
+ const e=openK*openK*(3-2*openK);
+ for(const it of items){{const o=it.o;o.position.x=it.A[0]+(it.B[0]-it.A[0])*e;o.position.z=it.A[1]+(it.B[1]-it.A[1])*e;o.rotation.y=it.A[2]+(it.B[2]-it.A[2])*e}const o=it.o;if(reduced){o.visible=true;o.position.y=it.y0;continue}
   const lt=t-it.t0;if(lt<0){o.visible=false;continue}o.visible=true;
   const D=.5;if(lt<D){const k=lt/D;o.position.y=it.y0+10*(1-k*k)}
   else{const b=lt-D;o.position.y=it.y0+Math.abs(Math.sin(b*10))*Math.exp(-b*7)*.6}
