@@ -1,4 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#count b{font-weight:600;color:var(--cta1,#f3d27c);margin-left:2px}
+#count:hover{filter:brightness(1.15)}
+</style></head><body>
 <title>Merry Xmas from Team Canopi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Abril+Fatface&family=Alfa+Slab+One&family=Baloo+2:wght@700;800&family=Josefin+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@1,500&family=Caveat&family=Kalam&family=Patrick+Hand&family=Shadows+Into+Light&family=Indie+Flower&family=Gloria+Hallelujah&family=Permanent+Marker&family=Homemade+Apple&family=Reenie+Beanie&family=Covered+By+Your+Grace&family=Rock+Salt&family=Nothing+You+Could+Do&family=Just+Another+Hand&family=Sacramento&display=swap">
@@ -43,7 +45,7 @@ body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
 .cta:hover:not(:disabled){filter:brightness(1.07)}
 .sec{padding:12px 20px;border-radius:99px;background:var(--pill,rgba(25,22,48,.82));border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .sec:hover:not(:disabled){background:var(--panel2)}
-#count{font-size:13px;color:var(--cream);background:var(--pill,rgba(25,22,48,.9));border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+#count{cursor:pointer;font-size:13px;color:var(--cream);background:var(--pill,rgba(25,22,48,.9));border:1px solid var(--line);border-radius:99px;padding:5px 12px}
 .pager{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums}
 #cpager{background:var(--pill,rgba(25,22,48,.82));border:1px solid var(--line);border-radius:99px;padding:2px 6px}
 .icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px}
@@ -129,7 +131,7 @@ body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
 <div id="dock">
   <div id="preview" hidden><p id="preview-text"></p><button id="preview-x">Stop previewing</button></div>
   <div id="notice" hidden><p id="notice-text"></p><button id="notice-how">How it works</button><button id="notice-x" aria-label="Dismiss">Dismiss</button></div>
-  <span id="count" hidden></span>
+  <button id="count" hidden></button>
   <div class="pager" id="cpager" hidden><button id="cp-prev" class="icon" aria-label="Previous page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button><span id="cp-label">Page 1</span><button id="cp-next" class="icon" aria-label="Next page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button></div>
   <div class="btns">
     <button id="b-open" class="cta">Open the card</button>
@@ -176,7 +178,7 @@ body.flat #gl{display:none} body.flat #ink{mix-blend-mode:normal}
 <script src="firebase-config.js"></script>
 <script src="firebase-shim.js?v=3"></script>
 <script src="produce.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <button id="music" class="pill" aria-pressed="false" style="position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 56px);right:max(14px,env(safe-area-inset-right,0px));display:none"><b style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b1630;font:600 12px/1 var(--ui)">&#9835;</b><span id="music-l">Music off</span></button>
 <audio id="song" src="jingle_bells_guitar.mp3" preload="auto" loop></audio>
 <script>
