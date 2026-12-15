@@ -17,7 +17,7 @@ const TAU=Math.PI*2;
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const R=(a,b)=>a+(b-a)*rnd();
 const SEG=phone?40:64;
-const TR=phone?512:1024;
+const TR=phone?512:768;
 
 /* ---------- helpers ---------- */
 function cv(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");draw(g,w,h);return c}
@@ -81,7 +81,7 @@ function voronoi(w,h,n,thick){const c=document.createElement("canvas");c.width=w
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let d1=1e9,d2=1e9;const cx=(x/cell)|0,cy=(y/cell)|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const kx=((cx+a)%gx+gx)%gx,L=grid[kx+","+(cy+b)];if(!L)continue;for(const p of L){let dx=Math.abs(x-p[0]);dx=Math.min(dx,w-dx);const dy=y-p[1],d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}}
   const e=Math.sqrt(d2)-Math.sqrt(d1);const v=Math.max(0,1-e/thick);const i=(y*w+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=Math.min(255,v*255*(.7+.3*Math.random()));img.data[i+3]=255}
  g.putImageData(img,0,0);return c}
-const net=voronoi(phone?512:1024,phone?256:512,phone?1400:3200,1.15);
+const net=voronoi(phone?384:512,phone?192:256,phone?700:1100,1.15);
 T.melon=tex(cv(net.width,net.height,(g,w,h)=>{vgrad(g,w,h,[[0,"#8f9a48"],[.5,"#b2ae58"],[1,"#c2b25c"]]);mottle(g,w,h,70,["rgba(90,120,40,.35)","rgba(220,190,90,.35)"],w*.03,w*.1);
  for(let k=0;k<12;k++){g.strokeStyle="rgba(70,95,35,.35)";g.lineWidth=w*.012;g.beginPath();const x=(k+.5)/12*w;g.moveTo(x,0);g.lineTo(x+R(-4,4),h);g.stroke()}
  g.globalCompositeOperation="lighter";g.globalAlpha=.5;g.drawImage(net,0,0);g.globalCompositeOperation="source-over";g.globalAlpha=1}));
