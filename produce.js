@@ -4,7 +4,10 @@
    app.js calls window.__CP(ctx) once the scene and table exist. */
 (function(){
 "use strict";
-window.__CP=function(K){window.__CPK=K;try{build(K)}catch(e){console.warn("produce",e)}};
+window.__CP=function(K){window.__CPK=K;
+ // Build the fruit only once the card itself is ready, so it never slows the first view.
+ let n=0;const go=()=>{const b=document.getElementById("b-open");if((b&&b.offsetParent&&!b.disabled)||++n>60){const t=performance.now();try{build(K)}catch(e){console.warn("produce",e)}window.__CPms=Math.round(performance.now()-t)}else setTimeout(go,100)};
+ setTimeout(go,300)};
 const PHR="https://dl.polyhaven.org/file/ph-assets/Models/";const PH=PHR+"gltf/1k/";
 const SC=16; // scene units per metre
 
