@@ -91,16 +91,30 @@
     return lockedP;
   }
 
+  var adminP = null;
+  function isAdmin(ctx) {
+    if (!ctx.uid) return Promise.resolve(false);
+    if (!adminP) adminP = ctx.fs.doc("admins/" + ctx.uid).get().then(function (d) { return !!d.exists; }).catch(function () { return false; });
+    return adminP;
+  }
+  // Customer view: once the card is locked, everyone except the admin sees a read only card.
+  function applyMode(ctx) {
+    Promise.all([isLocked(ctx), isAdmin(ctx)]).then(function (r) {
+      document.documentElement.classList.toggle("cp-locked", r[0] && !r[1]);
+    });
+  }
+
   function makeUser(ctx) {
+    applyMode(ctx);
     return {
       id: function () { return Promise.resolve(ctx.uid); },
       me: function () { return Promise.resolve({ id: ctx.uid, name: localStorage.getItem(NAME_KEY) || "" }); },
       isOwner: function () { return Promise.resolve(false); },
-      canEdit: function () { if (!ctx.uid) return Promise.resolve(false); return ctx.fs.doc("admins/" + ctx.uid).get().then(function (d) { return !!d.exists; }).catch(function () { return false; }); },
+      canEdit: function () { return isAdmin(ctx); },
       can: function (what) {
         if (what !== "data.write") return Promise.resolve(false);
         if (!ctx.uid) return Promise.resolve(false);
-        return isLocked(ctx).then(function (l) { return !l; });
+        return Promise.all([isLocked(ctx), isAdmin(ctx)]).then(function (r) { return !r[0] || r[1]; });
       },
       profiles: function (ids) {
         var out = {};
